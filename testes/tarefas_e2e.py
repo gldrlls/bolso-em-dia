@@ -89,33 +89,33 @@ def rodar(navegador, perfil, viewport, mobile):
     ctx.close()
 
 
-def guia_exemplo(navegador):
-    ctx = navegador.new_context(viewport={"width": 1366, "height": 900}, locale="pt-BR")
+def guia_exemplo(navegador, perfil, viewport, mobile):
+    ctx = navegador.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile, locale="pt-BR")
     p = ctx.new_page(); erros_js = []
     p.on("pageerror", lambda e: erros_js.append(str(e))); p.on("dialog", lambda d: (erros_js.append("caixa nativa do navegador"), d.dismiss()))
     p.goto((RAIZ / "guia.html").as_uri())
-    checar("[guia] botões de limpeza desativados sem dados", p.is_disabled("#btn-limpar-exemplo") and p.is_disabled("#btn-apagar-tudo"))
+    checar(f"[guia {perfil}] botões de limpeza desativados sem dados", p.is_disabled("#btn-limpar-exemplo") and p.is_disabled("#btn-apagar-tudo"))
     p.click("#btn-carregar-exemplo"); p.wait_for_url("**/index.html")
-    checar("[guia] exemplo carregado e aberto no sistema", p.locator(".lista__item").count() == 9, f"({p.locator('.lista__item').count()} itens)")
-    checar("[guia] resumo do exemplo", p.inner_text("#saldo") == "R$ 936,20", f"({p.inner_text('#saldo')})")
+    checar(f"[guia {perfil}] exemplo carregado e aberto no sistema", p.locator(".lista__item").count() == 9, f"({p.locator('.lista__item').count()} itens)")
+    checar(f"[guia {perfil}] resumo do exemplo", p.inner_text("#saldo") == "R$ 936,20", f"({p.inner_text('#saldo')})")
     # um lançamento do usuário + limpar exemplo mantém o do usuário
     lancar(p, "despesa", "Academia", "100", p.input_value("#data"), "Saúde")
     p.goto((RAIZ / "guia.html").as_uri()); p.click("#btn-limpar-exemplo")
     p.goto((RAIZ / "index.html").as_uri())
-    checar("[guia] limpar exemplo preserva dados do usuário", p.locator(".lista__item").count() == 1 and p.locator(".lista__item", has_text="Academia").count() == 1)
+    checar(f"[guia {perfil}] limpar exemplo preserva dados do usuário", p.locator(".lista__item").count() == 1 and p.locator(".lista__item", has_text="Academia").count() == 1)
     p.goto((RAIZ / "guia.html").as_uri()); p.click("#btn-apagar-tudo"); p.click('#dialogo-confirmar button[value="sim"]')
     p.goto((RAIZ / "index.html").as_uri())
-    checar("[guia] apagar todos os dados", p.locator(".lista__item").count() == 0)
-    checar("[guia] sem erros de JavaScript", not erros_js, str(erros_js) if erros_js else "")
+    checar(f"[guia {perfil}] apagar todos os dados", p.locator(".lista__item").count() == 0)
+    checar(f"[guia {perfil}] sem erros de JavaScript", not erros_js, str(erros_js) if erros_js else "")
     ctx.close()
 
-def backup_e_alertas(navegador):
+def backup_e_alertas(navegador, perfil, viewport, mobile):
     import json, tempfile, os
-    ctx = navegador.new_context(viewport={"width": 1366, "height": 900}, locale="pt-BR", accept_downloads=True)
+    ctx = navegador.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile, locale="pt-BR", accept_downloads=True)
     p = ctx.new_page(); erros_js = []
     p.on("pageerror", lambda e: erros_js.append(str(e))); p.on("dialog", lambda d: (erros_js.append("caixa nativa do navegador"), d.dismiss()))
     p.goto((RAIZ / "index.html").as_uri())
-    checar("[dados] sem alerta quando o navegador salva", p.locator("#alerta-armazenamento").count() == 0)
+    checar(f"[dados {perfil}] sem alerta quando o navegador salva", p.locator("#alerta-armazenamento").count() == 0)
     lancar(p, "receita", "Salário", "1500", "2026-11-05", "Salário")
     lancar(p, "despesa", "Mercado", "300,50", "2026-11-08", "Alimentação")
     p.goto((RAIZ / "guia.html").as_uri())
@@ -123,34 +123,34 @@ def backup_e_alertas(navegador):
         p.click("#btn-exportar")
     caminho = os.path.join(tempfile.mkdtemp(), "backup.json"); d.value.save_as(caminho)
     dados = json.load(open(caminho))
-    checar("[dados] exportar backup gera arquivo com os lançamentos", dados.get("app") == "Bolso em Dia" and len(dados["lancamentos"]) == 2)
+    checar(f"[dados {perfil}] exportar backup gera arquivo com os lançamentos", dados.get("app") == "Bolso em Dia" and len(dados["lancamentos"]) == 2)
     p.click("#btn-apagar-tudo"); p.click('#dialogo-confirmar button[value="sim"]')
     p.set_input_files("#arquivo-backup", caminho); p.wait_for_timeout(300)
-    checar("[dados] importar backup restaura os lançamentos", "2 lançamento(s) importado(s)" in p.inner_text("#status-dados"), f"({p.inner_text('#status-dados')})")
+    checar(f"[dados {perfil}] importar backup restaura os lançamentos", "2 lançamento(s) importado(s)" in p.inner_text("#status-dados"), f"({p.inner_text('#status-dados')})")
     p.set_input_files("#arquivo-backup", caminho); p.wait_for_timeout(300)
-    checar("[dados] importar de novo não duplica", "0 lançamento(s) importado(s), 2 já existia(m)" in p.inner_text("#status-dados"))
+    checar(f"[dados {perfil}] importar de novo não duplica", "0 lançamento(s) importado(s), 2 já existia(m)" in p.inner_text("#status-dados"))
     ruim = os.path.join(os.path.dirname(caminho), "ruim.json"); open(ruim, "w").write("isso não é json")
     p.set_input_files("#arquivo-backup", ruim); p.wait_for_timeout(300)
-    checar("[dados] arquivo inválido é recusado", "não é um backup" in p.inner_text("#status-dados"))
+    checar(f"[dados {perfil}] arquivo inválido é recusado", "não é um backup" in p.inner_text("#status-dados"))
     p.goto((RAIZ / "index.html").as_uri()); p.fill("#filtro-mes", "2026-11"); p.dispatch_event("#filtro-mes", "change")
-    checar("[dados] sistema mostra os lançamentos restaurados", p.locator(".lista__item").count() == 2 and p.inner_text("#saldo") == "R$ 1.199,50")
-    checar("[dados] sem erros de JavaScript", not erros_js, str(erros_js) if erros_js else "")
+    checar(f"[dados {perfil}] sistema mostra os lançamentos restaurados", p.locator(".lista__item").count() == 2 and p.inner_text("#saldo") == "R$ 1.199,50")
+    checar(f"[dados {perfil}] sem erros de JavaScript", not erros_js, str(erros_js) if erros_js else "")
     ctx.close()
     # navegador que não grava: alerta aparece
-    ctx2 = navegador.new_context(locale="pt-BR")
+    ctx2 = navegador.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile, locale="pt-BR")
     ctx2.add_init_script("Storage.prototype.setItem = function(){ throw new Error('bloqueado'); };")
     q = ctx2.new_page(); q.goto((RAIZ / "index.html").as_uri())
-    checar("[dados] alerta quando o navegador não grava", q.locator("#alerta-armazenamento").count() == 1)
+    checar(f"[dados {perfil}] alerta quando o navegador não grava", q.locator("#alerta-armazenamento").count() == 1)
     ctx2.close()
     # página embutida em outra (iframe de outro site): alerta aparece
     moldura = RAIZ / "testes" / "_moldura_teste.html"
     moldura.write_text('<!doctype html><iframe src="../index.html" width="800" height="600"></iframe>', encoding="utf-8")
-    ctx3 = navegador.new_context(locale="pt-BR"); r = ctx3.new_page()
+    ctx3 = navegador.new_context(viewport=viewport, is_mobile=mobile, has_touch=mobile, locale="pt-BR"); r = ctx3.new_page()
     try:
         r.goto(moldura.as_uri(), timeout=15000)
         alerta = r.frame_locator("iframe").locator("#alerta-armazenamento")
         alerta.wait_for(timeout=8000)
-        checar("[dados] alerta quando o site está embutido em outra página", alerta.count() == 1)
+        checar(f"[dados {perfil}] alerta quando o site está embutido em outra página", alerta.count() == 1)
     finally:
         ctx3.close(); moldura.unlink(missing_ok=True)
 
@@ -158,8 +158,9 @@ with sync_playwright() as pw:
     nav = pw.chromium.launch()
     rodar(nav, "computador", {"width": 1366, "height": 768}, False)
     rodar(nav, "celular", {"width": 390, "height": 844}, True)
-    guia_exemplo(nav)
-    backup_e_alertas(nav)
+    for perfil, vp, mob in [("computador", {"width": 1366, "height": 900}, False), ("celular", {"width": 390, "height": 844}, True)]:
+        guia_exemplo(nav, perfil, vp, mob)
+        backup_e_alertas(nav, perfil, vp, mob)
     nav.close()
 
 ok = sum(1 for _, c, _ in resultados if c)
