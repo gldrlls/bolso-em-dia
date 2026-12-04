@@ -1,0 +1,5 @@
+# capturas geradas pelos testes automatizados
+testes/capturas/
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bolso em Dia — controle de receitas e despesas</title>
+  <meta name="theme-color" content="#0B4A3A">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o Conteúdo</a>
+
+  <header class="topo" id="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="index.html" aria-label="Bolso em Dia, página inicial"><svg class="marca__simbolo" viewBox="0.0 6.0 94.0 94.0" aria-hidden="true" focusable="false"><polygon points="15.9,85.4 34.6,65.2 33.4,42.8 4.1,74.6" fill="#9BD45B"/><polygon points="34.6,65.2 51.0,79.5 49.0,56.5 33.4,42.8" fill="#1B6E3C"/><polygon points="51.0,79.5 82.2,41.0 69.8,31.0 49.0,56.5" fill="#3DAA5C"/><polygon points="88.6,20.5 89.2,46.7 62.8,25.3" fill="#3DAA5C"/><circle cx="21" cy="68" r="4.5" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="marca__nome"><strong>Bolso</strong> em Dia</span></a>
+      <a class="botao-icone" href="guia.html" aria-label="Como Usar" title="Como Usar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.1 9a3 3 0 1 1 4.3 2.7c-.8.4-1.4 1.1-1.4 2.1v.4"/><path d="M12 17.8h.01"/></svg></a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container">
+    <h1 class="sr-only">Bolso em Dia: controle de receitas e despesas</h1>
+    <p class="aviso" role="note">
+      Seus lançamentos ficam salvos <strong>apenas neste navegador e neste aparelho</strong>.
+      Limpar os dados do site apaga os registros. <a href="guia.html#dados">Faça um backup</a> de vez em quando.
+    </p>
+
+    <!-- Filtros -->
+    <section class="cartao filtros" aria-labelledby="t-filtros">
+      <h2 id="t-filtros" class="sr-only">Filtros</h2>
+      <div class="campo">
+        <label for="filtro-mes">Mês</label>
+        <input type="month" id="filtro-mes">
+      </div>
+      <div class="campo">
+        <label for="filtro-categoria">Categoria</label>
+        <select id="filtro-categoria"><option value="">Todas</option></select>
+      </div>
+    </section>
+
+    <!-- Resumo mensal -->
+    <section aria-labelledby="t-resumo">
+      <h2 id="t-resumo" class="titulo-secao titulo-secao--claro">Resumo do Mês</h2>
+      <div class="resumo">
+        <div class="resumo__item resumo__item--receita">
+          <span class="resumo__rotulo">Receitas</span>
+          <strong id="total-receitas" class="resumo__valor">R$ 0,00</strong>
+        </div>
+        <div class="resumo__item resumo__item--despesa">
+          <span class="resumo__rotulo">Despesas</span>
+          <strong id="total-despesas" class="resumo__valor">R$ 0,00</strong>
+        </div>
+        <div class="resumo__item resumo__item--saldo">
+          <span class="resumo__rotulo">Saldo do Mês</span>
+          <strong id="saldo" class="resumo__valor">R$ 0,00</strong>
+        </div>
+      </div>
+      <p class="nota">Saldo = receitas registradas − despesas registradas. Não representa o saldo da sua conta bancária.</p>
+    </section>
+
+    <div class="grade">
+      <!-- Formulário -->
+      <section class="cartao" aria-labelledby="t-form">
+        <h2 id="t-form" class="titulo-secao">Novo Lançamento</h2>
+        <form id="form-lancamento" novalidate>
+          <input type="hidden" id="id-edicao">
+          <fieldset class="tipo">
+            <legend>Tipo</legend>
+            <label class="tipo__opcao"><input type="radio" name="tipo" value="despesa" checked> Despesa</label>
+            <label class="tipo__opcao"><input type="radio" name="tipo" value="receita"> Receita</label>
+          </fieldset>
+          <div class="campo">
+            <label for="descricao">Descrição</label>
+            <input type="text" id="descricao" maxlength="60" placeholder="Ex.: Mercado do Mês" autocomplete="off">
+          </div>
+          <div class="campo-duplo">
+            <div class="campo">
+              <label for="valor">Valor (R$)</label>
+              <input type="text" id="valor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="data">Data</label>
+              <input type="date" id="data">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria"></select>
+          </div>
+          <div id="erros" class="erros" role="alert" aria-live="assertive"></div>
+          <div class="acoes">
+            <button type="submit" id="btn-salvar" class="botao botao--primario">Adicionar</button>
+            <button type="button" id="btn-cancelar" class="botao" hidden>Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Gastos por categoria -->
+      <section class="cartao" aria-labelledby="t-cat">
+        <h2 id="t-cat" class="titulo-secao">Despesas por Categoria</h2>
+        <ul id="lista-categorias" class="barras"></ul>
+        <p id="sem-despesas" class="vazio">Nenhuma despesa neste mês.</p>
+      </section>
+    </div>
+
+    <!-- Lançamentos -->
+    <section class="cartao" aria-labelledby="t-lista">
+      <h2 id="t-lista" class="titulo-secao">Lançamentos <span id="contador" class="contador"></span></h2>
+      <ul id="lista-lancamentos" class="lista"></ul>
+      <p id="sem-lancamentos" class="vazio">Nenhum lançamento para os filtros selecionados.</p>
+    </section>
+
+    <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <div class="rodape__colunas">
+        <div class="rodape__marca">
+          <a class="marca" href="index.html" aria-label="Bolso em Dia, página inicial"><svg class="marca__simbolo" viewBox="0.0 6.0 94.0 94.0" aria-hidden="true" focusable="false"><polygon points="15.9,85.4 34.6,65.2 33.4,42.8 4.1,74.6" fill="#9BD45B"/><polygon points="34.6,65.2 51.0,79.5 49.0,56.5 33.4,42.8" fill="#1B6E3C"/><polygon points="51.0,79.5 82.2,41.0 69.8,31.0 49.0,56.5" fill="#3DAA5C"/><polygon points="88.6,20.5 89.2,46.7 62.8,25.3" fill="#3DAA5C"/><circle cx="21" cy="68" r="4.5" fill="none" stroke="#fff" stroke-width="2"/></svg></a>
+          <p class="rodape__slogan">Seu dinheiro organizado, mês a mês. Registre, acompanhe e veja para onde vai cada real.</p>
+        </div>
+        <div>
+          <h2 class="rodape__titulo">Projeto</h2>
+          <p>Projeto Integrador · Análise e Desenvolvimento de Sistemas</p>
+          <p>Unifacisa, Campina Grande (PB)</p>
+          <p>Orientador: Prof. Bruno Vasconcelos</p>
+        </div>
+        <nav aria-label="Links do rodapé">
+          <h2 class="rodape__titulo">Links</h2>
+          <ul class="rodape__links">
+            <li><a href="guia.html"><svg class="rodape__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Como Usar</a></li>
+            <li><a href="https://github.com/gldrlls/bolso-em-dia" target="_blank" rel="noopener"><svg class="rodape__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Código no GitHub</a></li>
+            <li><a href="#topo"><svg class="rodape__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Voltar ao Topo</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="rodape__base">
+        <span>Desenvolvido por João Gabriel Guimarães Batista</span>
+        <span>2026 · Projeto acadêmico, sem fins comerciais</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/armazenamento.js"></script>
+  <script src="js/dialogo.js"></script>
+  <script src="js/calculos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
